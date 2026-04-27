@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>つむぎリーダー</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap');
+
+  :root {
+    --yellow: #F5C400;
+    --yellow-dark: #E0A800;
+    --yellow-deep: #C88F00;
+    --yellow-light: #FFF3B0;
+    --yellow-pale: #FFFBEA;
+    --brown: #5C3A1E;
+    --brown-light: #8B5E3C;
+    --cream: #FFF8E7;
+    --shadow: rgba(245, 196, 0, 0.35);
+    --shadow-brown: rgba(92, 58, 30, 0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    background: var(--yellow-pale);
+    min-height: 100vh;
+    color: var(--brown);
+    padding-bottom: 48px;
+  }
+
+  .header {
+    background: var(--yellow);
+    padding: 0 0 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header-inner {
+    padding: 28px 20px 20px;
+    position: relative;
+    z-index: 1;
+  }
+  .header-wave {
+    position: absolute;
+    bottom: -2px; left: 0;
+    width: 100%; overflow: hidden; line-height: 0;
+  }
+  .header-wave svg { display: block; width: 100%; height: 50px; }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 160px; height: 160px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: 20px; left: -30px;
+    width: 100px; height: 100px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+  }
+  .header h1 {
+    font-size: 24px; font-weight: 700;
+    color: var(--brown); letter-spacing: 0.05em;
+    position: relative; z-index: 1;
+  }
+  .header h1 .emoji { font-size: 28px; display: block; margin-bottom: 4px; }
+  .header p {
+    font-size: 13px; color: var(--brown-light);
+    margin-top: 6px; position: relative; z-index: 1; font-weight: 500;
+  }
+  .bubble {
+    display: inline-block;
+    background: var(--cream);
+    border-radius: 999px;
+    padding: 8px 20px;
+    font-size: 13px; font-weight: 700;
+    color: var(--brown);
+    margin-top: 12px;
+    position: relative; z-index: 1;
+    box-shadow: 0 2px 8px var(--shadow-brown);
+  }
+
+  .main { padding: 24px 16px; max-width: 600px; margin: 0 auto; }
+
+  .card {
+    background: white;
+    border-radius: 20px;
+    padding: 18px 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 3px 16px var(--shadow-brown);
+    border: 2px solid transparent;
+    transition: border-color 0.2s;
+  }
+  .card:focus-within { border-color: var(--yellow); }
+
+  .card-label {
+    font-size: 11px; font-weight: 700;
+    color: var(--brown-light);
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .card-label .icon {
+    width: 22px; height: 22px;
+    background: var(--yellow-light);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+  }
+
+  input[type="text"], textarea {
+    width: 100%;
+    border: 2px solid var(--yellow-light);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 14px; color: var(--brown);
+    background: var(--yellow-pale);
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+    -webkit-appearance: none;
+  }
+  input[type="text"]:focus, textarea:focus {
+    border-color: var(--yellow); background: white;
+  }
+  textarea { height: 180px; resize: none; line-height: 1.8; }
+  textarea::placeholder, input::placeholder { color: #C5AA70; }
+
+  .char-count {
+    text-align: right; font-size: 11px;
+    color: #C5AA70; margin-top: 6px; font-weight: 500;
+  }
+  .char-count.warn { color: var(--yellow-deep); font-weight: 700; }
+
+  .speed-row { display: flex; align-items: center; gap: 14px; }
+  .speed-row input[type="range"] {
+    flex: 1; -webkit-appearance: none;
+    height: 6px; background: var(--yellow-light);
+    border-radius: 3px; outline: none; border: none; padding: 0;
+  }
+  .speed-row input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px; height: 22px;
+    background: var(--yellow);
+    border: 3px solid white;
+    border-radius: 50%; cursor: pointer;
+    box-shadow: 0 2px 8px var(--shadow);
+  }
+  .speed-val {
+    font-size: 16px; font-weight: 700;
+    color: var(--yellow-deep); min-width: 36px; text-align: right;
+    background: var(--yellow-light); padding: 4px 8px; border-radius: 8px;
+  }
+
+  .btn-play {
+    width: 100%;
+    background: var(--yellow);
+    color: var(--brown);
+    border: none; border-radius: 999px;
+    padding: 18px;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 17px; font-weight: 700; letter-spacing: 0.05em;
+    cursor: pointer;
+    box-shadow: 0 4px 20px var(--shadow), 0 2px 0 var(--yellow-deep);
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    margin-bottom: 12px;
+    position: relative; top: 0;
+  }
+  .btn-play:active { top: 2px; box-shadow: 0 2px 10px var(--shadow), 0 0px 0 var(--yellow-deep); }
+  .btn-play:disabled {
+    background: #E0D0A0; color: #A09060;
+    box-shadow: none; cursor: not-allowed; top: 0;
+  }
+
+  .btn-stop {
+    width: 100%;
+    background: white; color: var(--brown);
+    border: 2px solid var(--yellow);
+    border-radius: 999px; padding: 16px;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 16px; font-weight: 700;
+    cursor: pointer; transition: all 0.15s;
+    display: none; align-items: center; justify-content: center; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .btn-stop:active { background: var(--yellow-pale); }
+  .btn-stop.visible { display: flex; }
+
+  .progress-card {
+    background: white; border-radius: 20px;
+    padding: 18px 16px; margin-bottom: 14px;
+    box-shadow: 0 3px 16px var(--shadow-brown);
+    display: none; border: 2px solid var(--yellow-light);
+  }
+  .progress-card.visible { display: block; }
+
+  .progress-info {
+    display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 10px;
+  }
+  .progress-label { font-size: 13px; font-weight: 700; color: var(--brown); }
+  .progress-num {
+    font-size: 12px; color: var(--brown-light);
+    background: var(--yellow-light); padding: 2px 10px;
+    border-radius: 999px; font-weight: 700;
+  }
+  .progress-bar-bg { background: var(--yellow-light); border-radius: 999px; height: 10px; overflow: hidden; }
+  .progress-bar-fill {
+    background: linear-gradient(90deg, var(--yellow) 0%, var(--yellow-dark) 100%);
+    height: 100%; border-radius: 999px;
+    transition: width 0.4s ease; width: 0%;
+  }
+
+  .wave {
+    display: none; justify-content: center;
+    align-items: flex-end; gap: 4px;
+    height: 28px; margin: 12px 0 6px;
+  }
+  .wave.playing { display: flex; }
+  .wave-bar {
+    width: 5px; background: var(--yellow);
+    border-radius: 3px; animation: wavebar 0.8s ease-in-out infinite;
+  }
+  .wave-bar:nth-child(1) { animation-delay: 0s; }
+  .wave-bar:nth-child(2) { animation-delay: 0.12s; }
+  .wave-bar:nth-child(3) { animation-delay: 0.24s; }
+  .wave-bar:nth-child(4) { animation-delay: 0.36s; }
+  .wave-bar:nth-child(5) { animation-delay: 0.48s; }
+  .wave-bar:nth-child(6) { animation-delay: 0.36s; }
+  .wave-bar:nth-child(7) { animation-delay: 0.24s; }
+  @keyframes wavebar {
+    0%, 100% { height: 6px; opacity: 0.5; }
+    50% { height: 26px; opacity: 1; }
+  }
+
+  .progress-text {
+    font-size: 12px; color: var(--brown-light);
+    text-align: center; min-height: 18px; margin-top: 4px;
+  }
+
+  .status {
+    text-align: center; font-size: 13px;
+    color: var(--brown-light); padding: 6px;
+    min-height: 22px; font-weight: 500;
+  }
+  .status.error { color: #C0392B; font-weight: 700; }
+  .status.success { color: var(--yellow-deep); font-weight: 700; }
+
+  .api-hint { font-size: 11px; color: #C5AA70; margin-top: 8px; line-height: 1.5; }
+  .api-hint a { color: var(--yellow-deep); text-decoration: none; font-weight: 700; }
+
+  .notice {
+    background: var(--yellow-light); border-radius: 12px;
+    padding: 12px 14px; font-size: 11px;
+    color: var(--brown-light); line-height: 1.7;
+    margin-top: 4px; border-left: 3px solid var(--yellow);
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <h1><span class="emoji">🌟</span>つむぎリーダー</h1>
+    <p>春日部つむぎが長文を読み上げてくれるよ！</p>
+    <div class="bubble">文字を入力するだけで、自由に喋らせられる！</div>
+  </div>
+  <div class="header-wave">
+    <svg viewBox="0 0 1200 50" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,0 C300,50 900,50 1200,0 L1200,50 L0,50 Z" fill="#FFFBEA"/>
+    </svg>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="card">
+    <div class="card-label"><div class="icon">🔑</div>APIキー</div>
+    <input type="text" id="apiKey" placeholder="su-shiki.com のAPIキーを入力" autocomplete="off" autocorrect="off" spellcheck="false">
+    <div class="api-hint">
+      <a href="https://su-shiki.com/api/" target="_blank">su-shiki.com/api/</a> で無料取得（1日約10万文字まで）
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label"><div class="icon">📝</div>読み上げるテキスト</div>
+    <textarea id="inputText" placeholder="ここにテキストを貼り付けてください&#10;&#10;長文でも自動で分割して連続再生します"></textarea>
+    <div class="char-count" id="charCount">0 文字</div>
+  </div>
+
+  <div class="card">
+    <div class="card-label"><div class="icon">⚡</div>読み上げ速度</div>
+    <div class="speed-row">
+      <input type="range" id="speedRange" min="0.5" max="2.0" step="0.1" value="1.1">
+      <span class="speed-val" id="speedVal">1.1</span>
+    </div>
+  </div>
+
+  <button class="btn-play" id="btnPlay" onclick="startReading()">▶ 読み上げ開始</button>
+  <button class="btn-stop" id="btnStop" onclick="stopReading()">⏹ 停止する</button>
+
+  <div class="progress-card" id="progressCard">
+    <div class="progress-info">
+      <span class="progress-label">🔊 読み上げ中</span>
+      <span class="progress-num" id="progressNum">0 / 0</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+    <div class="wave playing" id="waveAnim">
+      <div class="wave-bar"></div><div class="wave-bar"></div>
+      <div class="wave-bar"></div><div class="wave-bar"></div>
+      <div class="wave-bar"></div><div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+    </div>
+    <div class="progress-text" id="progressText"></div>
+  </div>
+
+  <div class="status" id="status"></div>
+
+  <div class="notice">
+    ※ 非公式API（voicevox.su-shiki.com）を使用しています。VOICEVOX春日部つむぎの利用規約に従ってご使用ください。
+  </div>
+
+</div>
+
+<script>
+const SPEAKER_ID = 8;
+const CHUNK_SIZE = 80;
+const API_BASE = 'https://deprecatedapis.tts.quest/v2/voicevox/audio/';
+
+let shouldStop = false;
+let currentAudio = null;
+
+document.getElementById('inputText').addEventListener('input', function() {
+  const len = this.value.length;
+  const el = document.getElementById('charCount');
+  el.textContent = `${len.toLocaleString()} 文字`;
+  el.className = 'char-count' + (len > 50000 ? ' warn' : '');
+});
+
+document.getElementById('speedRange').addEventListener('input', function() {
+  document.getElementById('speedVal').textContent = parseFloat(this.value).toFixed(1);
+});
+
+function splitText(text) {
+  const sentences = text.replace(/\r\n/g, '\n')
+    .split(/(?<=[。！？\n])/g)
+    .map(s => s.trim()).filter(s => s.length > 0);
+  const chunks = [];
+  let current = '';
+  for (const sentence of sentences) {
+    if (current.length + sentence.length <= CHUNK_SIZE) {
+      current += sentence;
+    } else {
+      if (current.length > 0) chunks.push(current);
+      if (sentence.length > CHUNK_SIZE) {
+        let r = sentence;
+        while (r.length > 0) { chunks.push(r.slice(0, CHUNK_SIZE)); r = r.slice(CHUNK_SIZE); }
+        current = '';
+      } else { current = sentence; }
+    }
+  }
+  if (current.length > 0) chunks.push(current);
+  return chunks.filter(c => c.length > 0);
+}
+
+function playChunk(text, apiKey, speed) {
+  return new Promise((resolve, reject) => {
+    const url = `${API_BASE}?key=${encodeURIComponent(apiKey)}&speaker=${SPEAKER_ID}&speed=${speed}&text=${encodeURIComponent(text)}`;
+    const audio = new Audio(url);
+    currentAudio = audio;
+    let done = false;
+    const finish = (fn) => { if (!done) { done = true; fn(); } };
+    const t = setTimeout(() => { audio.src = ''; finish(() => reject(new Error('タイムアウト'))); }, 20000);
+    audio.onended = () => { clearTimeout(t); finish(resolve); };
+    audio.onerror = () => { clearTimeout(t); finish(() => reject(new Error('音声取得に失敗しました。APIキーを確認してください'))); };
+    audio.oncanplaythrough = () => { if (!shouldStop) audio.play().catch(() => {}); };
+  });
+}
+
+function setStatus(msg, type = '') {
+  const el = document.getElementById('status');
+  el.textContent = msg;
+  el.className = 'status' + (type ? ` ${type}` : '');
+}
+
+function updateProgress(current, total, text) {
+  document.getElementById('progressFill').style.width = (total > 0 ? current / total * 100 : 0) + '%';
+  document.getElementById('progressNum').textContent = `${current} / ${total}`;
+  document.getElementById('progressText').textContent = text ? `「${text.slice(0, 22)}${text.length > 22 ? '…' : ''}」` : '';
+}
+
+async function startReading() {
+  const apiKey = document.getElementById('apiKey').value.trim();
+  const text = document.getElementById('inputText').value.trim();
+  const speed = parseFloat(document.getElementById('speedRange').value);
+  if (!apiKey) { setStatus('APIキーを入力してください', 'error'); return; }
+  if (!text) { setStatus('テキストを入力してください', 'error'); return; }
+  const chunks = splitText(text);
+  if (!chunks.length) { setStatus('テキストが空です', 'error'); return; }
+
+  shouldStop = false;
+  document.getElementById('btnPlay').disabled = true;
+  document.getElementById('btnStop').classList.add('visible');
+  document.getElementById('progressCard').classList.add('visible');
+  document.getElementById('waveAnim').classList.add('playing');
+  setStatus('');
+
+  try {
+    for (let i = 0; i < chunks.length; i++) {
+      if (shouldStop) break;
+      updateProgress(i + 1, chunks.length, chunks[i]);
+      setStatus(`生成中… ${i + 1} / ${chunks.length}`);
+      await playChunk(chunks[i], apiKey, speed);
+      if (shouldStop) break;
+    }
+    if (!shouldStop) {
+      setStatus('✨ 読み上げ完了！', 'success');
+      updateProgress(chunks.length, chunks.length, '');
+    } else {
+      setStatus('停止しました');
+    }
+  } catch (err) {
+    setStatus(`エラー: ${err.message}`, 'error');
+  } finally {
+    document.getElementById('waveAnim').classList.remove('playing');
+    document.getElementById('btnPlay').disabled = false;
+    document.getElementById('btnStop').classList.remove('visible');
+    if (!shouldStop) setTimeout(() => document.getElementById('progressCard').classList.remove('visible'), 3000);
+  }
+}
+
+function stopReading() {
+  shouldStop = true;
+  if (currentAudio) { currentAudio.pause(); currentAudio.src = ''; currentAudio = null; }
+}
+
+try {
+  const k = localStorage.getItem('tsumugi_apikey');
+  if (k) document.getElementById('apiKey').value = k;
+  document.getElementById('apiKey').addEventListener('change', function() {
+    localStorage.setItem('tsumugi_apikey', this.value);
+  });
+} catch(e) {}
+</script>
+</body>
+</html>
